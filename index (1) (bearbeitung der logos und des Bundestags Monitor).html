@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BERLIN 2040 – Der Kampf ums Kanzleramt</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Subtiles Dashboard-Raster */
+    .grid-bg-dark {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .grid-bg-light {
+      background-image:
+        linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* Wahlurnen-Animation */
+    .urn-fill {
+      transition: height 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .urn-glass {
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(255, 255, 255, 0.03) 35%,
+        rgba(255, 255, 255, 0.0) 65%,
+        rgba(255, 255, 255, 0.1) 100%
+      );
+    }
+
+    /* Touch-freundliche Button-Animation */
+    .tap-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Druckansicht */
+    @media print {
+      @page { size: A4 landscape; margin: 8mm; }
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #0f172a !important; }
+    }
+  </style>
+  <style>
+    /* LOBBY: Nachrichtenstudio */
+    #lobby-modal { background: radial-gradient(ellipse at 50% 0%, #1d4ed8 0%, #0b1a3a 45%, #030712 100%) !important; overflow-y: auto; align-items: flex-start; padding-top: 3.5rem; padding-bottom: 3.5rem; }
+    #lobby-modal > div:first-of-type { margin: auto; background: #0b1530; border: 1px solid #334b7d; border-top: 6px solid #dc2626; border-radius: 10px; }
+    #lobby-modal h1::after { content: "● LIVE"; margin-left: 10px; padding: 2px 8px; background: #dc2626; font-size: 12px; border-radius: 4px; vertical-align: middle; }
+    .news-bar { position: fixed; left: 0; right: 0; display: flex; align-items: center; height: 38px; overflow: hidden; white-space: nowrap; font-weight: 800; font-size: 14px; color: #fff; background: #111c3d; z-index: 2; }
+    .news-bar b { background: #dc2626; height: 100%; display: flex; align-items: center; padding: 0 14px; position: relative; z-index: 1; }
+    .news-bar span { display: inline-block; padding-left: 100%; animation: ticker 28s linear infinite; }
+    @keyframes ticker { to { transform: translateX(-100%); } }
+    @media (prefers-reduced-motion: reduce) { .news-bar span { animation: none; padding-left: 12px; } }
+
+    /* SPIEL: Steuerzentrale */
+    body.grid-bg-dark { background-color: #02090f !important; background-image: linear-gradient(rgba(34,211,238,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(34,211,238,.07) 1px, transparent 1px); background-size: 32px 32px; }
+    body.grid-bg-dark header { background: #04121c !important; border-bottom: 2px solid #22d3ee; box-shadow: 0 0 18px rgba(34,211,238,.35); }
+    body.grid-bg-dark #app-main .rounded-3xl:not(button) { background-color: rgba(6,24,36,.94); border-radius: 6px; border-color: #155e75; box-shadow: inset 0 0 24px rgba(34,211,238,.08); }
+    body.grid-bg-dark #app-main .rounded-2xl { border-radius: 4px; }
+    body.grid-bg-dark #app-main h2, body.grid-bg-dark #app-main h3 { font-family: ui-monospace, Menlo, monospace; text-transform: uppercase; letter-spacing: .06em; color: #67e8f9; }
+    body.grid-bg-dark #app-main button:not([class*="bg-"]) { border-color: #155e75; }
+    #header-round-label, #header-room-badge { font-family: ui-monospace, Menlo, monospace; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 grid-bg-dark min-h-screen flex flex-col">
+
+  <!-- LOBBY / RAUM-SETUP MODAL -->
+  <div id="lobby-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md">
+    <div class="news-bar" style="top:0"><b>EILMELDUNG</b><span>Deutschland wählt: Vier Fraktionen kämpfen ums Kanzleramt +++ Wer überzeugt das Land? +++ Studio Berlin 2040 sendet live</span></div>
+    <div class="w-full max-w-2xl rounded-3xl border border-slate-700/80 bg-slate-900 p-6 sm:p-8 shadow-2xl">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500/20 to-indigo-500/20 border border-sky-500/40 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 21h18M4 21V11l8-5 8 5v10" /><path d="M9 21v-6h6v6" /><path d="M12 6V2h3l-1 2 1 2h-3" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">BERLIN 2040</h1>
+          <p class="text-xs sm:text-sm text-slate-400">4-iPad-Lobby · Raum-Code eingeben &amp; Rolle wählen</p>
+        </div>
+      </div>
+
+      <!-- Raum-Code -->
+      <div class="mb-5">
+        <label for="room-code-input" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+          Raum-Code (für alle 4 iPads identisch)
+        </label>
+        <div class="flex gap-2">
+          <input
+            id="room-code-input"
+            type="text"
+            value="BERLIN40"
+            maxlength="16"
+            placeholder="z. B. BERLIN40"
+            class="flex-1 px-4 py-3 rounded-2xl bg-slate-950 border border-slate-700 text-white font-mono text-base font-bold uppercase tracking-widest focus:outline-none focus:border-sky-500"
+          />
+          <button
+            type="button"
+            onclick="window.generateRoomCode()"
+            class="tap-btn px-4 py-3 rounded-2xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 cursor-pointer"
+          >
+            Zufällig
+          </button>
+        </div>
+      </div>
+
+      <!-- Rollenwahl -->
+      <div class="mb-6">
+        <span class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+          Dieses iPad spielt als:
+        </span>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-2.5" id="lobby-party-grid">
+          <!-- Per JS befüllt -->
+        </div>
+        <button
+          type="button"
+          id="lobby-monitor-btn"
+          onclick="window.selectLobbyRole('monitor')"
+          class="tap-btn w-full p-3 rounded-2xl border-2 border-slate-700 bg-slate-950/70 hover:bg-slate-800 flex items-center justify-center gap-2 text-sm font-bold text-slate-200 transition cursor-pointer"
+        >
+          <svg class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" />
+          </svg>
+          <span>Bundestags-Monitor (nur Wahlurnen, Ort &amp; Rede-Timer)</span>
+        </button>
+      </div>
+
+      <!-- Status & Start -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-slate-800">
+        <div id="lobby-sync-status" class="text-xs text-slate-400 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span>Verbinde Sync...</span>
+        </div>
+        <button
+          type="button"
+          onclick="window.joinRoom()"
+          class="tap-btn w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-sm tracking-wide shadow-lg shadow-sky-900/40 cursor-pointer"
+        >
+          Ins Steuerzentrum →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST (statt alert) -->
+  <div id="toast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-2xl text-xs font-bold bg-slate-900 text-white border border-slate-600 shadow-2xl opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <!-- KOPFLEISTE & NAVIGATION -->
+  <header class="no-print sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-col gap-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Logo & Raum -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/40 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 21h18M4 21V11l8-5 8 5v10" /><path d="M9 21v-6h6v6" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-sm sm:text-base font-black tracking-tight">BERLIN 2040</h1>
+              <span id="header-room-badge" class="px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-700 font-mono text-[11px] font-bold text-sky-400">BERLIN40</span>
+              <span id="header-sync-dot" class="w-2 h-2 rounded-full bg-emerald-400" title="Live-Sync aktiv"></span>
+            </div>
+            <p id="header-role-label" class="text-[11px] text-slate-400">Fraktionszentrale</p>
+          </div>
+        </div>
+
+        <!-- Runden-Anzeige & Aktionen -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div class="flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-900 p-1">
+            <button type="button" onclick="window.changeRound(-1)" class="tap-btn w-7 h-7 rounded-lg hover:bg-slate-800 font-bold text-sm cursor-pointer">−</button>
+            <span id="header-round-label" class="px-2 text-xs font-extrabold whitespace-nowrap">Jahr 1 · 2040</span>
+            <button type="button" onclick="window.changeRound(1)" class="tap-btn w-7 h-7 rounded-lg hover:bg-slate-800 font-bold text-sm cursor-pointer">+</button>
+          </div>
+
+          <button type="button" onclick="window.openLobby()" class="tap-btn px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 text-xs font-bold cursor-pointer">
+            Lobby
+          </button>
+
+          <button type="button" id="theme-btn" onclick="window.toggleTheme()" class="tap-btn px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 text-xs font-bold cursor-pointer">
+            Druckansicht
+          </button>
+        </div>
+      </div>
+
+      <!-- Haupt-Tabs -->
+      <nav id="nav-tabs" class="flex flex-wrap items-center gap-1.5" aria-label="Navigation"></nav>
+    </div>
+  </header>
+
+  <!-- HAUPTINHALT -->
+  <main id="app-main" class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-5"></main>
+
+  <!-- FIREBASE + APP-LOGIK -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import { getAuth, signInAnonymously, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import { getFirestore, doc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    // =========================================================================
+    // 1. STAMMDATEN: PARTEIEN, RESSORTS, 7 RUNDEN & KARTENPAKETE
+    // =========================================================================
+    const PARTIES = {
+      bfw: {
+        id: 'bfw',
+        abbr: 'BFW',
+        name: 'Bündnis für Fortschritt & Wandel',
+        slogan: 'Pragmatisch. Digital. Leistungsorientiert.',
+        color: '#2563eb',
+        light: '#60a5fa',
+        accent: '#cbd5e1',
+        roles: ['Fraktionsvorsitz', 'Spitzenkandidat/in', 'Wahlkampfleiter/in'],
+        logo: `<svg viewBox="0 0 64 64" class="w-full h-full" fill="none"><rect x="4" y="4" width="56" height="56" rx="14" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2.5"/><path d="M18 40L32 18L46 40" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="36" r="7" stroke="#cbd5e1" stroke-width="3"/></svg>`,
+      },
+      ufo: {
+        id: 'ufo',
+        abbr: 'UfO',
+        name: 'Union für Ordnung',
+        slogan: 'Stabilität bewahren. Sicherheit garantieren.',
+        color: '#b91c1c',
+        light: '#ef4444',
+        accent: '#475569',
+        roles: ['Fraktionsvorsitz', 'Spitzenkandidat/in', 'Wahlkampfleiter/in'],
+        logo: `<svg viewBox="0 0 64 64" class="w-full h-full" fill="none"><path d="M32 6L52 14V31C52 44.5 43 53.5 32 58C21 53.5 12 44.5 12 31V14L32 6Z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="3"/><path d="M32 19L41 31L32 43L23 31L32 19Z" stroke="#94a3b8" stroke-width="3" fill="currentColor" fill-opacity="0.25"/></svg>`,
+      },
+      akz: {
+        id: 'akz',
+        abbr: 'AKZ',
+        name: 'Allianz für Klima & Zukunft',
+        slogan: 'Ökologisch stark. Morgen schon heute.',
+        color: '#15803d',
+        light: '#22c55e',
+        accent: '#f8fafc',
+        roles: ['Fraktionsvorsitz', 'Spitzenkandidat/in', 'Wahlkampfleiter/in'],
+        logo: `<svg viewBox="0 0 64 64" class="w-full h-full" fill="none"><circle cx="32" cy="32" r="26" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2.5"/><path d="M22 44C22 28 32 18 44 18C44 30 36 42 22 44Z" stroke="currentColor" stroke-width="3" fill="currentColor" fill-opacity="0.25"/><path d="M22 44L38 24" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+      },
+      sr: {
+        id: 'sr',
+        abbr: 'SR',
+        name: 'Soziale Republik',
+        slogan: 'Gerechtigkeit teilen. Zusammenhalt sichern.',
+        color: '#ca8a04',
+        light: '#eab308',
+        accent: '#334155',
+        roles: ['Fraktionsvorsitz', 'Spitzenkandidat/in', 'Wahlkampfleiter/in'],
+        logo: `<svg viewBox="0 0 64 64" class="w-full h-full" fill="none"><rect x="6" y="6" width="52" height="52" rx="12" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2.5"/><circle cx="25" cy="32" r="11" stroke="currentColor" stroke-width="3.5"/><circle cx="39" cy="32" r="11" stroke="#94a3b8" stroke-width="3.5"/></svg>`,
+      },
+    };
+
+    const SKILLS = [
+      {
+        key: 'kompetenz',
+        label: 'Kompetenz',
+        color: '#38bdf8',
+        // Aktenkoffer-Icon
+        icon: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>`,
+      },
+      {
+        key: 'kommunikation',
+        label: 'Kommunikation',
+        color: '#a78bfa',
+        // Megafon-Icon
+        icon: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>`,
+      },
+      {
+        key: 'durchsetzung',
+        label: 'Durchsetzung',
+        color: '#34d399',
+        // Schild-Icon
+        icon: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`,
+      },
+    ];
+
+    // 7 Runden (2040–2046) mit festem Ort für ALLE Parteien
+    const ROUNDS = [
+      { round: 1, year: 2040, location: 'Konstituierende Sitzung', badge: 'Bundestag Berlin', desc: 'Die Legislaturperiode beginnt. Alle Parteien sortieren ihre Fraktionen und starten ihre ersten Initiativen.' },
+      { round: 2, year: 2041, location: 'Energie-Gipfel', badge: 'Kanzleramt', desc: 'Versorgungssicherheit, Netzausbau und Strompreise bestimmen die politische Agenda.' },
+      { round: 3, year: 2042, location: 'Sommerloch & Talkshow-Marathon', badge: 'TV-Studios', desc: 'Kommunikation und Spin entscheiden über die Umfragewerte in der heißen Medienphase.' },
+      { round: 4, year: 2043, location: 'Haushaltskrise', badge: 'Finanzausschuss', desc: 'Schulden, Investitionen und Prioritäten – jede Partei muss harte Kompromisse verteidigen.' },
+      { round: 5, year: 2044, location: 'EU-Ratsvorsitz', badge: 'Brüssel', desc: 'Deutschland führt Europa. Diplomatisches Netzwerk und Durchsetzungskraft sind gefragt.' },
+      { round: 6, year: 2045, location: 'TV-Duell', badge: 'Arena Berlin', desc: 'Die große Live-Debatte vor dem Wahljahr. Jede Aussage wird sofort an den Wahlurnen spürbar.' },
+      { round: 7, year: 2046, location: 'Wahlnacht', badge: 'Finale', desc: 'Letzte Runde! Erfüllt letzte Krisen, haltet eure Abschlussrede und sichert euch das Kanzleramt.' },
+    ];
+
+    // Fest zugeteilte Kartenpakete pro Runde & Partei (1 Positionspapier + 2 Gesetzesvorlagen)
+    function buildRoundCards(round, partyId) {
+      const p = PARTIES[partyId];
+      const themeByRound = {
+        1: { pos: 'Koalitions-Leitlinie', t1: 'Geschäftsordnung modernisieren', t2: 'Sofortprogramm Startjahr' },
+        2: { pos: 'Energie-Masterplan', t1: 'Stromspeicher-Beschleunigung', t2: 'Industriestrom-Kompromiss' },
+        3: { pos: 'Medienstrategie 24/7', t1: 'Sommer-Bürgerdialog', t2: 'Primetime-Faktencheck' },
+        4: { pos: 'Etat-Priorisierung', t1: 'Investitions-Sonderfonds', t2: 'Haushaltssanierung 2043' },
+        5: { pos: 'Europa-Kompass', t1: 'EU-Digitalpakt', t2: 'Grenz- & Handelsabkommen' },
+        6: { pos: 'Duell-Briefing', t1: 'Kernbotschaft im Live-TV', t2: 'Schlagfertigkeits-Konter' },
+        7: { pos: 'Wahlkampf-Endspurt', t1: 'Mobilisierung der Basis', t2: 'Regierungsprogramm 2046' },
+      }[round];
+
+      const basePts = round <= 2 ? 15 : round <= 5 ? 20 : 25;
+      return [
+        {
+          id: `r${round}-${partyId}-pos`,
+          kind: 'Positionspapier',
+          title: `${p.abbr}: ${themeByRound.pos}`,
+          req: `Kompetenz Lv. ${Math.min(6, round + 1)}`,
+          points: 10,
+          reward: '+1 Sachkapital oder +1 Spin',
+        },
+        {
+          id: `r${round}-${partyId}-t1`,
+          kind: 'Leichte Vorlage',
+          title: themeByRound.t1,
+          req: `Beliebiges Ressort Lv. ${Math.min(6, round)}`,
+          points: basePts,
+          reward: `+${basePts} Pkt. Wahlurne`,
+        },
+        {
+          id: `r${round}-${partyId}-t2`,
+          kind: 'Schwere Krise',
+          title: themeByRound.t2,
+          req: `Team-Summe Lv. ${Math.min(18, 4 + round * 2)}`,
+          points: basePts + 15,
+          reward: `+${basePts + 15} Pkt. Wahlurne`,
+        },
+      ];
+    }
+
+    // =========================================================================
+    // 2. ZUSTAND & FIREBASE ECHTZEIT-SYNC
+    // =========================================================================
+    function createInitialRoomState() {
+      return {
+        currentRound: 1,
+        activeSpeechParty: 'bfw',
+        timer: {
+          duration: 60,
+          remaining: 60,
+          running: false,
+          updatedAt: Date.now(),
+        },
+        votes: {}, // key: `${round}_${voterPartyId}` -> targetPartyId
+        completedCards: {}, // cardId -> true
+        parties: {
+          bfw: { score: 0, sachkapital: 2, spin: 1, p: [{ k: 1, c: 1, d: 1 }, { k: 1, c: 1, d: 1 }, { k: 1, c: 1, d: 1 }] },
+          ufo: { score: 0, sachkapital: 2, spin: 1, p: [{ k: 1, c: 1, d: 1 }, { k: 1, c: 1, d: 1 }, { k: 1, c: 1, d: 1 }] },
+          akz: { score: 0, sachkapital: 2, spin: 1, p: [{ k: 1, c: 1, d: 1 }, { k: 1, c: 1, d: 1 }, { k: 1, c: 1, d: 1 }] },
+          sr:  { score: 0, sachkapital: 2, spin: 1, p: [{ k: 1, c: 1, d: 1 }, { k: 1, c: 1, d: 1 }, { k: 1, c: 1, d: 1 }] },
+        },
+      };
+    }
+
+    let local = {
+      roomCode: 'BERLIN40',
+      role: 'bfw', // 'bfw' | 'ufo' | 'akz' | 'sr' | 'monitor'
+      activeTab: 'tableau', // 'tableau' | 'runde' | 'rede' | 'wahlurnen'
+      lightMode: false,
+      lobbyOpen: true,
+    };
+
+    let roomState = createInitialRoomState();
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let unsubscribeRoom = null;
+    let syncMode = 'offline'; // 'live' | 'offline'
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'berlin-2040-app';
+
+    // HIER eure Firebase-Konfiguration eintragen: const MY_CONFIG = { apiKey: '...', projectId: '...', ... };
+    const MY_CONFIG = { apiKey: 'AIzaSyCzGf62TAL7jSedqqdQIInNPopD3EgRsjA', authDomain: 'berlin-2040.firebaseapp.com', projectId: 'berlin-2040', storageBucket: 'berlin-2040.firebasestorage.app', messagingSenderId: '715814633616', appId: '1:715814633616:web:dcd186c602e2f22f6ed815' };
+
+    async function initFirebase() {
+      const statusEl = document.getElementById('lobby-sync-status');
+      try {
+        if (!MY_CONFIG && typeof __firebase_config === 'undefined') {
+          throw new Error('Keine Firebase-Konfiguration im Umfeld');
+        }
+        const firebaseConfig = MY_CONFIG || JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        syncMode = 'live';
+        if (statusEl) {
+          statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span class="text-emerald-400 font-semibold">Live-Sync bereit (Echtzeit auf allen iPads)</span>`;
+        }
+      } catch (err) {
+        syncMode = 'offline';
+        if (statusEl) {
+          statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Offline-/Lokal-Modus aktiv (synchronisiert sobald Firebase konfiguriert ist)</span>`;
+        }
+      }
+      updateSyncDot();
+    }
+
+    function updateSyncDot() {
+      const dot = document.getElementById('header-sync-dot');
+      if (!dot) return;
+      dot.className = `w-2 h-2 rounded-full ${syncMode === 'live' ? 'bg-emerald-400' : 'bg-amber-400'}`;
+      dot.title = syncMode === 'live' ? 'Echtzeit-Sync aktiv' : 'Lokal-Modus';
+    }
+
+    // Nach dem Neuladen der Seite wird der Raum beim Beitreten einmal geleert
+    let wipeOnJoin = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+
+    function subscribeToRoom(code) {
+      if (unsubscribeRoom) {
+        unsubscribeRoom();
+        unsubscribeRoom = null;
+      }
+      if (!db || !currentUser) return;
+
+      const roomRef = doc(db, 'rooms', code);
+      // Alten Spielstand nicht in den neuen Raum mitnehmen
+      roomState = createInitialRoomState();
+      local.notes = ''; local.speech = '';
+      renderApp();
+      unsubscribeRoom = onSnapshot(
+        roomRef,
+        (snap) => {
+          if (wipeOnJoin && !local.lobbyOpen && !snap.metadata.fromCache) {
+            wipeOnJoin = false;
+            const names = snap.data()?.state?.names || {};
+            roomState = { ...createInitialRoomState(), names, gameId: Date.now() };
+            pushStateToCloud();
+            renderApp();
+            return;
+          }
+          if (snap.exists()) {
+            const data = snap.data();
+            if (data && data.state) {
+              roomState = { ...createInitialRoomState(), ...data.state };
+              renderApp();
+            }
+          } else if (!snap.metadata.fromCache) {
+            roomState = createInitialRoomState();
+            pushStateToCloud();
+            renderApp();
+          }
+        },
+        (error) => {
+          console.error('Sync-Fehler:', error);
+          syncMode = 'offline';
+          updateSyncDot();
+        }
+      );
+    }
+
+    async function pushStateToCloud() {
+      if (!db || !currentUser || syncMode !== 'live') return;
+      try {
+        const roomRef = doc(db, 'rooms', local.roomCode);
+        await setDoc(roomRef, { state: roomState, updatedAt: Date.now() });
+      } catch (err) {
+        console.error('Speicher-Fehler:', err);
+      }
+    }
+
+    function commitState() {
+      pushStateToCloud();
+      renderApp();
+    }
+
+    // =========================================================================
+    // 3. LOKALER TIMER-TICK (Synchron über updatedAt)
+    // =========================================================================
+    setInterval(() => {
+      if (!roomState.timer.running) return;
+      if (roomState.timer.remaining > 0) {
+        roomState.timer.remaining = Math.max(0, roomState.timer.remaining - 1);
+        if (roomState.timer.remaining === 0) {
+          roomState.timer.running = false;
+          showToast('⏱️ Redezeit abgelaufen!');
+        }
+        const timerDisplay = document.getElementById('speech-timer-display');
+        if (timerDisplay) {
+          timerDisplay.textContent = formatTime(roomState.timer.remaining);
+        }
+      }
+    }, 1000);
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'pointer-events-none');
+      el.classList.add('opacity-100');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0', 'pointer-events-none');
+      }, 2400);
+    }
+
+    // =========================================================================
+    // 4. LOBBY-FUNKTIONEN
+    // =========================================================================
+    function renderLobbyChoices() {
+      const grid = document.getElementById('lobby-party-grid');
+      if (!grid) return;
+      grid.innerHTML = Object.values(PARTIES).map((p) => {
+        const selected = local.role === p.id;
+        return `
+          <button
+            type="button"
+            onclick="window.selectLobbyRole('${p.id}')"
+            class="tap-btn p-3 rounded-2xl border-2 text-left transition flex flex-col items-center gap-1.5 cursor-pointer ${
+              selected ? 'bg-slate-800 shadow-lg' : 'bg-slate-950/70 border-slate-800 hover:bg-slate-800/60'
+            }"
+            style="border-color: ${selected ? p.light : '#1e293b'};"
+          >
+            <div class="w-10 h-10" style="color:${p.light};">${p.logo}</div>
+            <span class="text-sm font-black text-white">${p.abbr}</span>
+            <span class="text-[10px] text-slate-400 text-center leading-tight">${p.name.split(' ')[0]}</span>
+          </button>
+        `;
+      }).join('');
+
+      const monBtn = document.getElementById('lobby-monitor-btn');
+      if (monBtn) {
+        monBtn.style.borderColor = local.role === 'monitor' ? '#f59e0b' : '#334155';
+        monBtn.style.backgroundColor = local.role === 'monitor' ? 'rgba(245, 158, 11, 0.14)' : '';
+      }
+    }
+
+    window.selectLobbyRole = (role) => {
+      local.role = role;
+      renderLobbyChoices();
+    };
+
+    window.generateRoomCode = () => {
+      const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
+      document.getElementById('room-code-input').value = `BER${rand}`;
+    };
+
+    window.joinRoom = () => {
+      const code = (document.getElementById('room-code-input').value || 'BERLIN40').trim().toUpperCase();
+      local.roomCode = code;
+      local.lobbyOpen = false;
+      local.activeTab = local.role === 'monitor' ? 'wahlurnen' : 'tableau';
+      document.getElementById('lobby-modal').classList.add('hidden');
+      subscribeToRoom(code);
+      renderApp();
+      showToast(`Raum ${code} beigetreten (${local.role === 'monitor' ? 'Bundestags-Monitor' : PARTIES[local.role].abbr})`);
+    };
+
+    window.openLobby = () => {
+      local.lobbyOpen = true;
+      renderLobbyChoices();
+      document.getElementById('lobby-modal').classList.remove('hidden');
+    };
+
+    // =========================================================================
+    // 5. GLOBAL ACTIONS
+    // =========================================================================
+    window.switchTab = (tab) => {
+      local.activeTab = tab;
+      renderApp();
+    };
+
+    window.toggleTheme = () => {
+      local.lightMode = !local.lightMode;
+      const html = document.documentElement;
+      const body = document.body;
+      const btn = document.getElementById('theme-btn');
+      if (local.lightMode) {
+        html.classList.remove('dark');
+        body.className = 'bg-slate-100 text-slate-900 grid-bg-light min-h-screen flex flex-col';
+        btn.textContent = 'Lagezentrum';
+      } else {
+        html.classList.add('dark');
+        body.className = 'bg-slate-950 text-slate-100 grid-bg-dark min-h-screen flex flex-col';
+        btn.textContent = 'Druckansicht';
+      }
+      renderApp();
+    };
+
+    window.changeRound = (delta) => {
+      const next = Math.max(1, Math.min(7, roomState.currentRound + delta));
+      if (next !== roomState.currentRound) {
+        roomState.currentRound = next;
+        roomState.timer.running = false;
+        roomState.timer.remaining = roomState.timer.duration;
+        commitState();
+        showToast(`Jahr ${next} (${ROUNDS[next - 1].year}): ${ROUNDS[next - 1].location}`);
+      }
+    };
+
+    window.adjSkill = (partyId, polIdx, key, delta) => {
+      const pol = roomState.parties[partyId].p[polIdx];
+      const field = key === 'kompetenz' ? 'k' : key === 'kommunikation' ? 'c' : 'd';
+      pol[field] = Math.max(1, Math.min(7, pol[field] + delta));
+      commitState();
+    };
+
+    window.adjResource = (partyId, resKey, delta) => {
+      roomState.parties[partyId][resKey] = Math.max(0, roomState.parties[partyId][resKey] + delta);
+      commitState();
+    };
+
+    window.toggleCardDone = (partyId, cardId, points) => {
+      const pState = roomState.parties[partyId];
+      if (roomState.completedCards[cardId]) {
+        delete roomState.completedCards[cardId];
+        pState.score = Math.max(0, pState.score - points);
+        showToast(`Karte zurückgesetzt (−${points} Pkt.)`);
+      } else {
+        roomState.completedCards[cardId] = true;
+        pState.score += points;
+        showToast(`Erledigt! +${points} Punkte für ${PARTIES[partyId].abbr} in die Wahlurne`);
+      }
+      commitState();
+    };
+
+    window.adjScore = (partyId, delta) => {
+      roomState.parties[partyId].score = Math.max(0, roomState.parties[partyId].score + delta);
+      commitState();
+    };
+
+    // Rede-Timer & Abstimmung
+    window.setSpeechParty = (partyId) => {
+      roomState.activeSpeechParty = partyId;
+      commitState();
+    };
+
+    window.setTimerDuration = (sec) => {
+      roomState.timer.duration = sec;
+      roomState.timer.remaining = sec;
+      roomState.timer.running = false;
+      roomState.timer.updatedAt = Date.now();
+      commitState();
+    };
+
+    window.toggleTimer = () => {
+      roomState.timer.running = !roomState.timer.running;
+      roomState.timer.updatedAt = Date.now();
+      commitState();
+    };
+
+    window.resetTimer = () => {
+      roomState.timer.running = false;
+      roomState.timer.remaining = roomState.timer.duration;
+      roomState.timer.updatedAt = Date.now();
+      commitState();
+    };
+
+    window.castSpeechVote = (targetPartyId) => {
+      if (local.role === 'monitor') {
+        showToast('Monitor kann keine Stimme abgeben.');
+        return;
+      }
+      if (local.role === targetPartyId) {
+        showToast('Du kannst nicht für deine eigene Partei stimmen.');
+        return;
+      }
+      const voteKey = `${roomState.currentRound}_${local.role}`;
+      if (roomState.votes[voteKey]) {
+        showToast('Du hast in dieser Runde bereits abgestimmt.');
+        return;
+      }
+      roomState.votes[voteKey] = targetPartyId;
+      roomState.parties[targetPartyId].score += 10;
+      commitState();
+      showToast(`+10 Vertrauenspunkte an ${PARTIES[targetPartyId].abbr} vergeben!`);
+    };
+
+    // =========================================================================
+    // 6. VIEW-RENDERING
+    // =========================================================================
+    function tokens() {
+      const L = local.lightMode;
+      return {
+        L,
+        card: L ? 'bg-white border-slate-300 text-slate-900 shadow-sm' : 'bg-slate-900/90 border-slate-700/80 text-slate-100 shadow-lg',
+        panel: L ? 'bg-slate-50 border-slate-200 text-slate-900' : 'bg-slate-950/70 border-slate-800 text-slate-100',
+        muted: L ? 'text-slate-500' : 'text-slate-400',
+      };
+    }
+
+    function renderHeaderAndNav() {
+      const r = ROUNDS[roomState.currentRound - 1];
+      document.getElementById('header-room-badge').textContent = local.roomCode;
+      document.getElementById('header-round-label').textContent = `Jahr ${r.round} · ${r.year}`;
+      document.getElementById('header-role-label').textContent =
+        local.role === 'monitor'
+          ? 'Bundestags-Monitor (Beamer/TV)'
+          : `iPad-Steuerung: ${PARTIES[local.role].name} (${PARTIES[local.role].abbr})`;
+
+      const tabs = local.role === 'monitor'
+        ? [
+            { id: 'wahlurnen', label: 'Wahlurnen' },
+            { id: 'runde', label: 'Aktueller Ort' },
+            { id: 'rede', label: 'Rede-Timer' },
+          ]
+        : [
+            { id: 'tableau', label: 'Fraktionszentrale' },
+            { id: 'runde', label: 'Runde & Ort' },
+            { id: 'rede', label: 'Rede-Modus' },
+            { id: 'wahlurnen', label: 'Wahlurnen' },
+          ];
+
+      document.getElementById('nav-tabs').innerHTML = tabs.map((tab) => {
+        const act = local.activeTab === tab.id;
+        return `
+          <button
+            type="button"
+            onclick="window.switchTab('${tab.id}')"
+            class="tap-btn px-4 py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
+              act
+                ? 'bg-sky-600 border-sky-400 text-white shadow-sm'
+                : (local.lightMode ? 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100' : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800')
+            }"
+          >${tab.label}</button>
+        `;
+      }).join('');
+    }
+
+    function renderTableau() {
+      const t = tokens();
+      const partyId = local.role === 'monitor' ? 'bfw' : local.role;
+      const party = PARTIES[partyId];
+      const pState = roomState.parties[partyId];
+      const r = ROUNDS[roomState.currentRound - 1];
+      const cards = buildRoundCards(roomState.currentRound, partyId);
+
+      return `
+        <div class="flex flex-col gap-4">
+          <!-- Partei-Banner + Ressourcen -->
+          <div class="rounded-3xl border-2 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${t.card}" style="border-color:${party.color};">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 shrink-0" style="color:${party.light};">${party.logo}</div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-lg text-xs font-black text-white" style="background-color:${party.color};">${party.abbr}</span>
+                  <span class="text-xs font-semibold ${t.muted}">Ort: ${r.location} (${r.year})</span>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-black tracking-tight mt-0.5">${party.name}</h2>
+                <p class="text-xs font-medium" style="color:${party.light};">„${party.slogan}“</p>
+              </div>
+            </div>
+
+            <!-- Ressourcen & Wahlurne -->
+            <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+              <div class="rounded-2xl border p-2.5 text-center ${t.panel}">
+                <div class="text-[10px] font-bold text-sky-400 uppercase">Sachkapital</div>
+                <div class="flex items-center justify-center gap-2 mt-1">
+                  <button type="button" onclick="window.adjResource('${partyId}','sachkapital',-1)" class="tap-btn w-7 h-7 rounded-lg bg-slate-800 text-white font-bold cursor-pointer">−</button>
+                  <span class="text-xl font-black w-6">${pState.sachkapital}</span>
+                  <button type="button" onclick="window.adjResource('${partyId}','sachkapital',1)" class="tap-btn w-7 h-7 rounded-lg bg-slate-800 text-white font-bold cursor-pointer">+</button>
+                </div>
+              </div>
+              <div class="rounded-2xl border p-2.5 text-center ${t.panel}">
+                <div class="text-[10px] font-bold text-violet-400 uppercase">Spin / Joker</div>
+                <div class="flex items-center justify-center gap-2 mt-1">
+                  <button type="button" onclick="window.adjResource('${partyId}','spin',-1)" class="tap-btn w-7 h-7 rounded-lg bg-slate-800 text-white font-bold cursor-pointer">−</button>
+                  <span class="text-xl font-black w-6">${pState.spin}</span>
+                  <button type="button" onclick="window.adjResource('${partyId}','spin',1)" class="tap-btn w-7 h-7 rounded-lg bg-slate-800 text-white font-bold cursor-pointer">+</button>
+                </div>
+              </div>
+              <div class="rounded-2xl border p-2.5 text-center flex flex-col justify-center ${t.panel}" style="border-color:${party.color};">
+                <div class="text-[10px] font-bold uppercase ${t.muted}">Wahlurne</div>
+                <div class="text-2xl font-black" style="color:${party.light};">${pState.score}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3 Politiker-Karten mit +/- Buttons für Level 1–7 -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            ${party.roles.map((roleName, idx) => {
+              const pol = pState.p[idx];
+              const vals = [pol.k, pol.c, pol.d];
+              return `
+                <div class="rounded-3xl border p-4 flex flex-col gap-3 ${t.card}">
+                  <div class="flex items-center gap-3 pb-2 border-b border-slate-700/40">
+                    <div class="w-9 h-9 rounded-full flex items-center justify-center font-black text-white text-sm" style="background-color:${party.color};">P${idx + 1}</div>
+                    <div>
+                      <input value="${esc(nameOf(partyId, idx))}" maxlength="30" aria-label="Name" onchange="window.setName('${partyId}',${idx},this.value)" class="w-full bg-transparent border-b border-slate-600 text-sm font-black" />
+                      <p class="text-[11px] ${t.muted}">${roleName}</p>
+                      <p class="text-[11px] ${t.muted}">Ressort-Level (1–7)</p>
+                    </div>
+                  </div>
+                  ${SKILLS.map((sk, sIdx) => `
+                    <div class="flex items-center justify-between gap-2 rounded-2xl border p-2.5 ${t.panel}">
+                      <div class="flex items-center gap-2 min-w-0" style="color:${sk.color};">
+                        ${sk.icon}
+                        <span class="text-xs font-bold truncate ${t.L ? 'text-slate-900' : 'text-white'}">${sk.label}</span>
+                      </div>
+                      <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" onclick="window.adjSkill('${partyId}',${idx},'${sk.key}',-1)" class="tap-btn w-9 h-9 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-white font-black text-base cursor-pointer">−</button>
+                        <span class="w-7 text-center text-lg font-black tabular-nums ${vals[sIdx] === 7 ? 'text-amber-400' : ''}">${vals[sIdx]}</span>
+                        <button type="button" onclick="window.adjSkill('${partyId}',${idx},'${sk.key}',1)" class="tap-btn w-9 h-9 rounded-xl text-white font-black text-base cursor-pointer" style="background-color:${party.color};">+</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Aktuelle Runden-Karten dieser Partei -->
+          <div class="rounded-3xl border p-4 sm:p-5 ${t.card}">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-black uppercase tracking-wider">Kartenpaket · Jahr ${r.round} (${r.year})</h3>
+              <span class="text-xs ${t.muted}">Erledigen bucht automatisch Punkte in die Wahlurne</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              ${cards.map((c) => {
+                const done = !!roomState.completedCards[c.id];
+                const badgeBg = c.kind === 'Schwere Krise' ? '#dc2626' : c.kind === 'Leichte Vorlage' ? '#059669' : '#0284c7';
+                return `
+                  <div class="rounded-2xl border-2 p-4 flex flex-col justify-between gap-3 transition ${t.panel} ${done ? 'opacity-65' : ''}" style="border-color:${done ? '#22c55e' : badgeBg};">
+                    <div>
+                      <div class="flex items-center justify-between mb-1.5">
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase text-white" style="background-color:${badgeBg};">${c.kind}</span>
+                        <span class="text-xs font-black">+${c.points} Pkt.</span>
+                      </div>
+                      <h4 class="text-sm font-extrabold leading-snug">${c.title}</h4>
+                      <p class="text-[11px] mt-1 ${t.muted}">Anforderung: <strong>${c.req}</strong></p>
+                      <p class="text-[11px] mt-0.5 text-amber-400 font-semibold">${c.reward}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onclick="window.toggleCardDone('${partyId}','${c.id}',${c.points})"
+                      class="tap-btn w-full py-2.5 rounded-xl text-xs font-black text-white cursor-pointer"
+                      style="background-color:${done ? '#16a34a' : party.color};"
+                    >
+                      ${done ? '✓ Abgeschlossen' : c.ok ? 'Abschließen (+' + c.points + ' Pkt.)' : 'Gesperrt: Level fehlt'}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRoundView() {
+      const t = tokens();
+      const r = ROUNDS[roomState.currentRound - 1];
+      return `
+        <div class="flex flex-col gap-5">
+          <!-- Aktueller Ort für alle -->
+          <div class="rounded-3xl border-2 border-amber-500/60 p-6 sm:p-8 text-center ${t.card}">
+            <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-400 text-xs font-black uppercase tracking-widest mb-2">
+              Gemeinsamer Ort · Jahr ${r.round} (${r.year}) · ${r.badge}
+            </span>
+            <h2 class="text-2xl sm:text-4xl font-black tracking-tight mb-2">${r.location}</h2>
+            <p class="text-sm sm:text-base max-w-2xl mx-auto ${t.muted}">${r.desc}</p>
+          </div>
+
+          <!-- Zeitstrahl aller 7 Jahre -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+            ${ROUNDS.map((item) => {
+              const active = item.round === roomState.currentRound;
+              return `
+                <button
+                  type="button"
+                  onclick="window.changeRound(${item.round - roomState.currentRound})"
+                  class="tap-btn rounded-2xl border-2 p-3 text-left transition cursor-pointer ${
+                    active ? 'bg-sky-600 border-sky-300 text-white shadow-lg' : t.card
+                  }"
+                >
+                  <div class="text-[10px] font-bold uppercase opacity-75">Jahr ${item.round} · ${item.year}</div>
+                  <div class="text-xs font-black mt-1 leading-tight">${item.location}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSpeechView() {
+      const t = tokens();
+      const spParty = PARTIES[roomState.activeSpeechParty];
+      const spData = roomState.parties[roomState.activeSpeechParty];
+      const r = ROUNDS[roomState.currentRound - 1];
+      const doneCardsCount = buildRoundCards(roomState.currentRound, roomState.activeSpeechParty)
+        .filter((c) => roomState.completedCards[c.id]).length;
+      const myVote = roomState.votes[`${roomState.currentRound}_${local.role}`];
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Timer-Panel -->
+          <div class="lg:col-span-5 rounded-3xl border-2 p-6 flex flex-col items-center justify-between gap-5 ${t.card}" style="border-color:${spParty.color};">
+            <div class="text-center">
+              <span class="px-3 py-1 rounded-full text-xs font-black text-white uppercase tracking-wider" style="background-color:${spParty.color};">
+                Regierungserklärung · ${r.year}
+              </span>
+              <h2 class="text-xl font-black mt-2">${spParty.name}</h2>
+            </div>
+
+            <!-- Partei-Auswahl für Redner -->
+            <div class="flex flex-wrap justify-center gap-1.5">
+              ${Object.values(PARTIES).map((p) => `
+                <button
+                  type="button"
+                  onclick="window.setSpeechParty('${p.id}')"
+                  class="tap-btn px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                    roomState.activeSpeechParty === p.id ? 'text-white' : t.panel
+                  }"
+                  style="${roomState.activeSpeechParty === p.id ? `background-color:${p.color}; border-color:${p.light};` : ''}"
+                >${p.abbr}</button>
+              `).join('')}
+            </div>
+
+            <!-- Großer Timer -->
+            <div id="speech-timer-display" class="text-6xl sm:text-7xl font-black font-mono tracking-tight tabular-nums ${roomState.timer.remaining <= 10 ? 'text-rose-500' : ''}">
+              ${formatTime(roomState.timer.remaining)}
+            </div>
+
+            <!-- Timer-Steuerung -->
+            <div class="flex flex-col gap-2 w-full">
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="window.setTimerDuration(60)" class="tap-btn py-2 rounded-xl border text-xs font-bold cursor-pointer ${roomState.timer.duration === 60 ? 'bg-sky-600 text-white border-sky-400' : t.panel}">60 Sek.</button>
+                <button type="button" onclick="window.setTimerDuration(90)" class="tap-btn py-2 rounded-xl border text-xs font-bold cursor-pointer ${roomState.timer.duration === 90 ? 'bg-sky-600 text-white border-sky-400' : t.panel}">90 Sek.</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="window.toggleTimer()" class="tap-btn py-3 rounded-xl text-sm font-black text-white cursor-pointer ${roomState.timer.running ? 'bg-amber-600' : 'bg-emerald-600'}">
+                  ${roomState.timer.running ? 'Pause' : 'Start'}
+                </button>
+                <button type="button" onclick="window.resetTimer()" class="tap-btn py-3 rounded-xl border text-sm font-bold cursor-pointer ${t.panel}">
+                  Reset
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Leitfragen & Geheime Abstimmung -->
+          <div class="lg:col-span-7 flex flex-col gap-4">
+            <div class="rounded-3xl border p-5 ${t.card}">
+              <h3 class="text-sm font-black uppercase tracking-wider mb-3">Dynamische Rede-Leitfragen für ${spParty.abbr}</h3>
+              <div class="flex flex-col gap-3">
+                <div class="rounded-2xl border p-4 ${t.panel}">
+                  <div class="text-xs font-bold text-sky-400 mb-1">1. Was haben wir im Jahr ${r.year} erreicht?</div>
+                  <p class="text-sm">
+                    Wir haben <strong>${doneCardsCount} von 3 Runden-Vorhaben</strong> umgesetzt und stehen aktuell bei
+                    <strong>${spData.score} Wahlurnen-Punkten</strong>.
+                  </p>
+                </div>
+                <div class="rounded-2xl border p-4 ${t.panel}">
+                  <div class="text-xs font-bold text-emerald-400 mb-1">2. Was wollen wir im nächsten Jahr anpacken?</div>
+                  <p class="text-sm">
+                    Erkläre den anderen Parteien euer wichtigstes Ziel für
+                    <strong>${ROUNDS[Math.min(6, roomState.currentRound)].location}</strong> (${ROUNDS[Math.min(6, roomState.currentRound)].year}).
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Abstimmung: Vertrauenspunkt -->
+            <div class="rounded-3xl border p-5 ${t.card}">
+              <h3 class="text-sm font-black uppercase tracking-wider mb-1">Vertrauenspunkt vergeben</h3>
+              <p class="text-xs mb-3 ${t.muted}">
+                ${myVote ? `Du hast in Jahr ${r.round} für ${PARTIES[myVote].abbr} gestimmt.` : 'Vergib 1 geheimen Vertrauenspunkt für die überzeugendste Rede (nicht die eigene Partei).'}
+              </p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                ${Object.values(PARTIES).map((p) => {
+                  const disabled = local.role === 'monitor' || local.role === p.id || !!myVote;
+                  return `
+                    <button
+                      type="button"
+                      ${disabled ? 'disabled' : ''}
+                      onclick="window.castSpeechVote('${p.id}')"
+                      class="tap-btn p-3 rounded-2xl border-2 text-center font-black text-sm transition ${
+                        disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer hover:scale-[1.02]'
+                      } ${myVote === p.id ? 'text-white' : t.panel}"
+                      style="border-color:${p.color}; ${myVote === p.id ? `background-color:${p.color};` : ''}"
+                    >
+                      ${p.abbr}
+                      <div class="text-[10px] font-semibold mt-0.5 opacity-80">+${10 + (best(p.id, 'c') - 1) * 2} Pkt.</div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderUrnsView() {
+      const t = tokens();
+      const maxScore = Math.max(100, ...Object.values(PARTIES).map((p) => roomState.parties[p.id].score));
+
+      return `
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          ${Object.values(PARTIES).map((p) => {
+            const score = roomState.parties[p.id].score;
+            const pct = Math.min(100, Math.round((score / maxScore) * 100));
+            return `
+              <div class="rounded-3xl border-2 p-4 sm:p-5 flex flex-col items-center gap-3 ${t.card}" style="border-color:${p.color};">
+                <div class="w-full flex items-center justify-between">
+                  <span class="px-2.5 py-0.5 rounded-lg text-xs font-black text-white" style="background-color:${p.color};">${p.abbr}</span>
+                  <span class="text-xs font-bold ${t.muted}">${Math.floor(score / 10)} Mandate</span>
+                </div>
+
+                <!-- Animierte Säule / Wahlurne -->
+                <div class="relative w-20 sm:w-28 h-56 sm:h-72 rounded-full border-2 overflow-hidden flex flex-col justify-end urn-glass ${t.panel}" style="border-color:${p.light};">
+                  <div class="urn-fill w-full rounded-t-xl flex items-start justify-center pt-2" style="height:${pct}%; background: linear-gradient(180deg, ${p.light}, ${p.color});">
+                    ${pct > 15 ? `<span class="text-xs font-black text-white drop-shadow">${score}</span>` : ''}
+                  </div>
+                </div>
+
+                <div class="text-center">
+                  <div class="text-2xl sm:text-3xl font-black tabular-nums">${score}</div>
+                  <div class="text-[11px] font-semibold ${t.muted}">Punkte</div>
+                </div>
+
+                <!-- Direkte +/- Korrektur -->
+                <div class="grid grid-cols-2 gap-1.5 w-full">
+                  <button type="button" onclick="window.adjScore('${p.id}', -10)" class="tap-btn py-2 rounded-xl border text-xs font-bold cursor-pointer ${t.panel}">−10</button>
+                  <button type="button" onclick="window.adjScore('${p.id}', 10)" class="tap-btn py-2 rounded-xl text-xs font-black text-white cursor-pointer" style="background-color:${p.color};">+10</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderApp() {
+      renderHeaderAndNav();
+      const main = document.getElementById('app-main');
+      if (local.activeTab === 'tableau') main.innerHTML = renderTableau();
+      else if (local.activeTab === 'runde') main.innerHTML = renderRoundView();
+      else if (local.activeTab === 'rede') main.innerHTML = renderSpeechView();
+      else main.innerHTML = renderUrnsView();
+    }
+
+    // ===== ERWEITERUNG V2 =====
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+    const DEF = { bfw:['Lena Hartmann','Jonas Weber','Mira Schulz'], ufo:['Friedrich Kohl','Sabine Richter','Markus Brandt'],
+      akz:['Aylin Demir','Felix Grün','Clara Sommer'], sr:['Murat Kaya','Hanna Vogel','Peter Lindner'] };
+    const nameOf = (id, i) => roomState.names?.[`${id}_${i}`] || DEF[id][i];
+    window.setName = (id, i, v) => { roomState.names = { ...roomState.names, [`${id}_${i}`]: v.trim().slice(0, 30) }; commitState(); };
+
+    const GOALS = {
+      bfw: { skill:'k', goal:'ein digitales und leistungsstarkes Deutschland', cards:['Digitalstrategie|Digitaler Bundestag|Verwaltung ohne Papier','Technologieplan|Smart-Grid-Gesetz|Blackout der Rechenzentren','Innovationskampagne|Start-up-Tour|Datenleck-Affäre','Leistungsbudget|Gründerfonds|Steuerloch','KI-Agenda|Europäische Cloud|Cyberangriff auf die EU','Zukunftsbriefing|Digital-Versprechen|Fake-Video im Netz','Fortschrittsplan|Online-Mobilisierung|Systemausfall vor der Wahl'] },
+      ufo: { skill:'d', goal:'ein sicheres und stabiles Deutschland', cards:['Sicherheitsleitlinie|Polizei stärken|Vertrauenskrise im Amt','Versorgungsplan|Gasreserve sichern|Anschlag aufs Stromnetz','Ordnungsagenda|Sicherheitsdialog|Krawalle im Sommer','Sparkurs|Schuldenbremse|Rating-Abstufung','Verteidigungskonzept|EU-Grenzschutz|Grenzkonflikt','Stabilitätsbriefing|Sicherheitsversprechen|Skandal im Ministerium','Kurs der Mitte|Stammwähler-Tour|Hochwasser-Einsatz'] },
+      akz: { skill:'c', goal:'ein klimaneutrales Deutschland mit Zukunft', cards:['Klimaleitlinie|Solarpflicht|Streit um den Kohleausstieg','Erneuerbaren-Plan|Windkraft-Turbo|Stromleitung vor Gericht','Naturschutzkampagne|Klima-Bürgerrat|Hitzewelle und Dürre','Grüner Haushalt|Bahn-Fonds|Förderstopp','Green-Deal-Agenda|EU-Klimapakt|Gescheiterter Klimagipfel','Klimabriefing|Zukunftsversprechen|Verbots-Vorwurf','Generationenvertrag|Jugend mobilisieren|Jahrhundertflut'] },
+      sr: { skill:'c', goal:'ein gerechtes Deutschland, das zusammenhält', cards:['Sozialleitlinie|Mindestlohn anheben|Pflegenotstand','Preisdeckel-Konzept|Sozialtarif Strom|Werksschließung','Gerechtigkeitskampagne|Nachbarschaftstour|Mietenexplosion','Solidaritätsbudget|Schulsanierung|Rentenlücke','Soziales Europa|EU-Mindeststandards|Lohndumping-Streit','Bürgerbriefing|Rentenversprechen|Neiddebatte im TV','Zusammenhalts-Plan|Haustürwahlkampf|Generalstreik'] },
+    };
+    const SKILLNAME = { k:'Kompetenz', c:'Kommunikation', d:'Durchsetzung' };
+    const best = (id, f) => Math.max(...roomState.parties[id].p.map((p) => p[f]));
+    buildRoundCards = (round, id) => {
+      const g = GOALS[id], [a, b, c] = g.cards[round - 1].split('|');
+      const base = round <= 2 ? 15 : round <= 5 ? 20 : 25;
+      const sum = roomState.parties[id].p.reduce((s, p) => s + p[g.skill], 0);
+      const n1 = Math.min(6, round + 1), n2 = Math.min(6, round), n3 = Math.min(18, 4 + round * 2), bonus = best(id, 'd');
+      return [
+        { id:`r${round}-${id}-pos`, kind:'Positionspapier', title:a, req:`Kompetenz Lv. ${n1}`, ok:best(id,'k') >= n1, points:10, reward:'+1 Sachkapital' },
+        { id:`r${round}-${id}-t1`, kind:'Leichte Vorlage', title:b, req:`${SKILLNAME[g.skill]} Lv. ${n2}`, ok:best(id,g.skill) >= n2, points:base, reward:`+${base} Punkte` },
+        { id:`r${round}-${id}-t2`, kind:'Schwere Krise', title:c, req:`${SKILLNAME[g.skill]} im Team zusammen ${n3}`, ok:sum >= n3, points:base + 15 + bonus, reward:`inkl. +${bonus} Durchsetzungs-Bonus` },
+      ];
+    };
+
+    // Level kosten Sachkapital
+    window.adjSkill = (id, i, key, delta) => {
+      const s = roomState.parties[id], f = { kompetenz:'k', kommunikation:'c', durchsetzung:'d' }[key];
+      const next = s.p[i][f] + delta;
+      if (next < 1 || next > 7) return;
+      if (delta > 0 && s.sachkapital < 1) return showToast('Level-up kostet 1 Sachkapital.');
+      s.sachkapital -= delta; s.p[i][f] = next; commitState();
+    };
+    window.toggleCardDone = (id, cardId) => {
+      const s = roomState.parties[id], card = buildRoundCards(roomState.currentRound, id).find((c) => c.id === cardId);
+      const done = roomState.completedCards[cardId];
+      if (!done && !card.ok) return showToast(`Noch gesperrt: ${card.req}`);
+      const pts = done ? -done : card.points;
+      if (done) delete roomState.completedCards[cardId]; else roomState.completedCards[cardId] = card.points;
+      s.score = Math.max(0, s.score + pts);
+      if (cardId.endsWith('pos')) s.sachkapital = Math.max(0, s.sachkapital + (done ? -1 : 1));
+      commitState();
+    };
+    const oldRound = window.changeRound;
+    window.changeRound = (delta) => {
+      const next = Math.max(1, Math.min(7, roomState.currentRound + delta));
+      if (next > (roomState.maxRound || 1)) {
+        Object.values(roomState.parties).forEach((s) => s.sachkapital += 2 * (next - (roomState.maxRound || 1)));
+        roomState.maxRound = next;
+      }
+      oldRound(delta);
+    };
+    window.castSpeechVote = (target) => {
+      const key = `${roomState.currentRound}_${local.role}`;
+      if (local.role === 'monitor' || local.role === target || roomState.votes[key]) return;
+      const pts = 10 + (best(target, 'c') - 1) * 2;
+      roomState.votes[key] = target; roomState.parties[target].score += pts; commitState();
+      showToast(`+${pts} Punkte (inkl. Kommunikations-Bonus)`);
+    };
+
+    // Spielstand aller Parteien
+    const oldTableau = renderTableau;
+    renderTableau = () => { const t = tokens(); return oldTableau() + `
+      <div class="rounded-3xl border p-4 mt-4 ${t.card}"><h3 class="font-black mb-2">Stand aller Parteien</h3>
+      ${Object.values(PARTIES).sort((a,b) => roomState.parties[b.id].score - roomState.parties[a.id].score).map((p) => {
+        const s = roomState.parties[p.id];
+        const n = Object.keys(roomState.completedCards).filter((c) => c.includes(`-${p.id}-`)).length;
+        return `<div class="rounded-2xl border-l-8 border p-3 mb-2 text-sm ${t.panel}" style="border-left-color:${p.color}"><b>${p.abbr}: ${s.score} Punkte</b> · ${n} Vorhaben · Sachkapital ${s.sachkapital} · Spin ${s.spin}
+          <div class="text-xs ${t.muted}">${s.p.map((x,i) => `${esc(nameOf(p.id,i))} (${x.k}/${x.c}/${x.d})`).join(', ')}</div></div>`;
+      }).join('')}</div>`; };
+
+    // Gespräch aufnehmen und Rede schreiben
+    let rec = null;
+    local.notes = ''; local.speech = '';
+    window.setNotes = (v) => { local.notes = v; };
+    window.toggleRec = () => {
+      if (rec) { rec.stop(); return; }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return showToast('Aufnahme nicht möglich. Bitte Notizen tippen.');
+      rec = new SR(); rec.lang = 'de-DE'; rec.continuous = true;
+      rec.onresult = (e) => {
+        for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) local.notes += e.results[i][0].transcript.trim() + '. ';
+        const el = document.getElementById('notes'); if (el) el.value = local.notes;
+      };
+      rec.onerror = () => showToast('Mikrofon prüfen (Freigabe und Diktierfunktion).');
+      rec.onend = () => { rec = null; renderApp(); };
+      rec.start(); renderApp();
+    };
+    window.writeSpeech = () => {
+      const id = roomState.activeSpeechParty, p = PARTIES[id], r = ROUNDS[roomState.currentRound - 1], n = local.notes.toLowerCase();
+      const done = buildRoundCards(r.round, id).filter((c) => roomState.completedCards[c.id]).map((c) => `„${c.title}“`);
+      const open = buildRoundCards(Math.min(7, r.round + 1), id)[1].title;
+      const wishes = local.notes.split(/[.!?]/).filter((s) => /wichtig|erwähn|sagen|betonen/i.test(s)).map((s) => s.trim());
+      const parts = [
+        /emotional|gefühl|persönlich/.test(n) ? 'Liebe Bürgerinnen und Bürger, ich weiß, viele von Ihnen machen sich Sorgen.' : 'Sehr geehrte Damen und Herren,',
+        `mein Name ist ${nameOf(id, 0)}, ich spreche für die Fraktion ${p.name}. Unser Ziel ist ${GOALS[id].goal}.`,
+        done.length ? `Im Jahr ${r.year} haben wir geliefert: ${done.join(', ')}.` : `Das Jahr ${r.year} war schwierig, doch wir arbeiten weiter an unseren Vorhaben.`,
+        ...wishes.map((w) => `Uns ist dabei wichtig: ${w}.`),
+        /angriff|kritik|gegner/.test(n) ? 'Während andere nur reden, handeln wir.' : 'Dafür suchen wir das Gespräch mit allen demokratischen Kräften.',
+        `Als Nächstes packen wir „${open}“ an.`,
+        `${p.slogan} Vielen Dank!`,
+      ];
+      local.speech = /kurz/.test(n) ? [parts[0], parts[1], parts[2], parts.at(-1)].join('\n\n') : parts.join('\n\n');
+      renderApp();
+    };
+    const oldSpeech = renderSpeechView;
+    renderSpeechView = () => { const t = tokens(); return oldSpeech() + `
+      <div class="rounded-3xl border p-4 mt-4 ${t.card}"><h3 class="font-black">Redenschreiber</h3>
+      <p class="text-xs mb-2 ${t.muted}">Besprecht, wie die Rede sein soll (z. B. „emotional“, „kurz“, „Kritik an Gegnern“, „Wichtig ist uns …“). Nur aufnehmen, wenn alle einverstanden sind.</p>
+      <textarea id="notes" rows="4" oninput="window.setNotes(this.value)" class="w-full rounded-xl border p-3 text-sm ${t.panel}">${esc(local.notes)}</textarea>
+      <div class="flex gap-2 my-2"><button onclick="window.toggleRec()" class="px-4 py-2 rounded-xl font-bold text-white ${rec ? 'bg-rose-600' : 'bg-slate-700'}">${rec ? 'Aufnahme stoppen' : 'Gespräch aufnehmen'}</button>
+      <button onclick="window.writeSpeech()" class="px-4 py-2 rounded-xl font-bold text-white bg-sky-600">Rede schreiben</button></div>
+      <p class="whitespace-pre-line text-base leading-relaxed">${esc(local.speech)}</p></div>`; };
+
+    // ===== ZUFALLSEREIGNISSE =====
+    const EVENTS = [
+      ['🌊 Jahrhunderthochwasser','Flüsse treten über die Ufer. Tausende brauchen Hilfe.'],
+      ['💥 Spendenskandal','Die Presse fragt: Wer hat heimlich Geld angenommen?'],
+      ['📈 Wirtschaftsboom','Die Steuereinnahmen sprudeln. Wofür nutzt ihr die Chance?'],
+      ['⚡ Großer Stromausfall','Ganz Berlin liegt im Dunkeln.'],
+      ['🦠 Grippewelle','Die Krankenhäuser sind überfüllt.'],
+      ['🤖 KI ersetzt Jobs','Viele Menschen fürchten um ihre Arbeit.'],
+      ['🚆 Bahnstreik','Nichts fährt mehr, das Land diskutiert.'],
+      ['🏠 Mietenschock','Wohnen wird für viele unbezahlbar.'],
+      ['🕵️ Hackerangriff','Daten aus dem Bundestag sind im Netz.'],
+      ['☀️ Rekordhitze','42 Grad in Berlin. Wasser wird knapp.'],
+    ];
+    const CHOICES = [
+      { label:'Anpacken (1 Sachkapital, +20)', res:'sachkapital', pts:20 },
+      { label:'Gut verkaufen (1 Spin, +10)', res:'spin', pts:10 },
+      { label:'Aussitzen (−5)', res:null, pts:-5 },
+    ];
+    window.drawEvent = () => {
+      const r = roomState.currentRound, ev = roomState.events || {};
+      if (ev[r] !== undefined) return;
+      const free = EVENTS.map((_, i) => i).filter((i) => !Object.values(ev).includes(i));
+      roomState.events = { ...ev, [r]: free[Math.floor(Math.random() * free.length)] };
+      commitState();
+    };
+    window.react = (id, n) => {
+      const key = `${roomState.currentRound}_${id}`, c = CHOICES[n], s = roomState.parties[id];
+      if (roomState.reactions?.[key] !== undefined) return;
+      if (c.res && s[c.res] < 1) return showToast('Dafür fehlt euch das Material.');
+      if (c.res) s[c.res] -= 1;
+      s.score = Math.max(0, s.score + c.pts);
+      roomState.reactions = { ...roomState.reactions, [key]: n };
+      commitState();
+    };
+    const eventBox = () => {
+      const t = tokens(), r = roomState.currentRound, e = EVENTS[roomState.events?.[r]];
+      if (!e) return `<button onclick="window.drawEvent()" class="w-full rounded-3xl p-4 mb-4 font-black text-white bg-amber-600">🎲 Ereignis für diese Runde ziehen</button>`;
+      const rows = Object.values(PARTIES).map((p) => {
+        const done = roomState.reactions?.[`${r}_${p.id}`], mine = local.role === p.id;
+        const body = done !== undefined ? CHOICES[done].label : mine
+          ? CHOICES.map((c, i) => `<button onclick="window.react('${p.id}',${i})" class="px-3 py-2 mr-2 mt-1 rounded-xl text-xs font-bold text-white bg-slate-700">${c.label}</button>`).join('')
+          : 'überlegt noch …';
+        return `<div class="mt-2 text-sm"><b style="color:${p.color}">${p.abbr}:</b> ${body}</div>`;
+      }).join('');
+      return `<div class="rounded-3xl border-2 border-amber-500 p-4 mb-4 ${t.card}"><h3 class="font-black text-lg">${e[0]}</h3><p class="text-sm ${t.muted}">${e[1]}</p>${rows}</div>`;
+    };
+    const tableauBeforeEvents = renderTableau;
+    renderTableau = () => eventBox() + tableauBeforeEvents();
+
+    // ===== WAHLABEND =====
+    window.setFinale = (on) => { roomState.finale = on; commitState(); };
+    const electionNight = () => {
+      const t = tokens(), SEATS = 630;
+      const list = Object.values(PARTIES).map((p) => ({ p, score: roomState.parties[p.id].score + bonusOf(p.id) })).sort((a, b) => b.score - a.score);
+      const total = list.reduce((s, x) => s + x.score, 0);
+      const back = `<button onclick="window.setFinale(false)" class="w-full rounded-2xl p-3 mb-4 font-bold text-white bg-slate-700">Zurück zum Spiel</button>`;
+      if (!total) return `<p class="p-4 font-bold">Noch hat keine Partei Punkte.</p>` + back;
+      list.forEach((x) => { const q = x.score / total * SEATS; x.seats = Math.floor(q); x.rest = q - x.seats; x.pct = (x.score / total * 100).toFixed(1).replace('.', ','); });
+      let left = SEATS - list.reduce((s, x) => s + x.seats, 0);
+      [...list].sort((a, b) => b.rest - a.rest).forEach((x) => { if (left > 0) { x.seats++; left--; } });
+      const tie = list[0].score === list[1].score;
+      const coalition = []; let sum = 0;
+      for (const x of list) { coalition.push(x); sum += x.seats; if (sum > SEATS / 2) break; }
+      return `<div class="rounded-3xl border-2 border-amber-500 p-5 mb-4 text-center ${t.card}">
+        <p class="text-xs font-bold ${t.muted}">WAHLABEND BERLIN 2040</p>
+        <h2 class="text-2xl font-black my-2">${tie ? 'Gleichstand an der Spitze!' : `🏆 ${esc(nameOf(list[0].p.id, 0))} zieht ins Kanzleramt ein!`}</h2>
+        <p class="text-sm">${tie ? 'Haltet beide noch eine Rede und stimmt ab.' : `Wahlsieger: ${list[0].p.name}`}</p></div>
+        <div class="rounded-3xl border p-4 mb-4 ${t.card}">${list.map((x) => `
+          <div class="mb-3"><div class="flex justify-between text-sm font-bold"><span>${x.p.abbr}</span><span>${x.pct} % · ${x.seats} Sitze</span></div>
+          <div class="h-4 rounded-full bg-slate-500/20"><div class="h-4 rounded-full" style="width:${x.pct.replace(',', '.')}%;background:${x.p.color}"></div></div></div>`).join('')}
+          <p class="text-sm mt-2">Mehrheit ab 316 Sitzen: <b>${coalition.map((x) => x.p.abbr).join(' + ')}</b> (${sum} Sitze)${coalition.length > 1 ? ' müssten koalieren.' : ' regiert allein.'}</p></div>` + back;
+    };
+    const tableauBeforeFinale = renderTableau;
+    renderTableau = () => roomState.finale ? electionNight() : tableauBeforeFinale() + (roomState.currentRound === 7
+      ? `<button onclick="window.setFinale(true)" class="w-full rounded-3xl p-4 mt-4 font-black text-white bg-amber-600">🗳️ Wahlabend starten</button>` : '');
+
+    // ===== NEUSTART =====
+    let restartArmed = 0;
+    window.restartGame = () => {
+      if (Date.now() - restartArmed > 4000) {
+        restartArmed = Date.now();
+        return showToast('Wirklich alles löschen? Innerhalb von 4 Sekunden nochmal tippen.');
+      }
+      restartArmed = 0;
+      const names = roomState.names || {};
+      roomState = { ...createInitialRoomState(), names, gameId: Date.now() };
+      local.notes = ''; local.speech = '';
+      commitState(); showToast('Neues Spiel gestartet.');
+    };
+    const tableauBeforeRestart = renderTableau;
+    renderTableau = () => tableauBeforeRestart() +
+      `<button onclick="window.restartGame()" class="w-full rounded-2xl p-3 mt-4 font-bold text-white bg-rose-700">🔄 Neues Spiel starten</button>`;
+
+    // ===== WÄHLERSTIMMUNG =====
+    const hash = (x) => [...x].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7);
+    const VOICES = {
+      good: ['„Endlich passiert mal was!“ – Rentnerin aus Hamburg','„Das hilft uns wirklich.“ – Pfleger aus Köln','„Guter Schritt, weiter so.“ – Studentin aus Leipzig','„Damit habe ich nicht gerechnet. Stark!“ – Bäcker aus München'],
+      bad: ['„Viel Gerede, wenig dahinter.“ – Lehrer aus Dresden','„Und wer bezahlt das?“ – Handwerkerin aus Bremen','„An uns denkt wieder keiner.“ – Landwirt aus Niedersachsen','„So verliert man mein Vertrauen.“ – Busfahrerin aus Essen'],
+    };
+    const moodBox = () => {
+      const t = tokens(), mood = { bfw: 25, ufo: 25, akz: 25, sr: 25 }, news = [];
+      const add = (id, round, what, delta, key) => {
+        mood[id] = Math.max(5, mood[id] + delta);
+        news.push({ id, round, what, delta, key });
+      };
+      Object.keys(roomState.completedCards).sort().forEach((cardId) => {
+        const [r, id, kind] = cardId.split('-'), round = Number(r.slice(1));
+        const card = buildRoundCards(round, id).find((c) => c.id === cardId);
+        if (!card) return;
+        const base = kind === 'pos' ? 1 : kind === 't1' ? 3 : 5;
+        add(id, round, card.title, base + (hash(cardId) % 5) - 2, cardId);
+      });
+      Object.entries(roomState.reactions || {}).sort().forEach(([key, n]) => {
+        const [r, id] = key.split('_'), ev = EVENTS[roomState.events?.[r]];
+        if (!ev) return;
+        const delta = n === 0 ? 4 : n === 1 ? (hash(key + ev[0]) % 2 ? 2 : -2) : -5;
+        add(id, Number(r), `${ev[0]}: ${CHOICES[n].label.split(' (')[0]}`, delta, key);
+      });
+      Object.keys(roomState.breaks || {}).forEach((key) => { const [r, id] = key.split('_'); add(id, Number(r), 'Koalition gebrochen', -6, key); });
+      const total = Object.values(mood).reduce((a, b) => a + b, 0);
+      const bars = Object.values(PARTIES).map((p) => {
+        const pct = Math.round(mood[p.id] / total * 100);
+        return `<div class="mb-2"><div class="flex justify-between text-sm font-bold"><span>${p.abbr}</span><span>${pct} %</span></div>
+          <div class="h-3 rounded-full bg-slate-500/20"><div class="h-3 rounded-full" style="width:${pct}%;background:${p.color}"></div></div></div>`;
+      }).join('');
+      const voices = news.sort((a, b) => b.round - a.round).slice(0, 5).map((x) => {
+        const list = VOICES[x.delta > 0 ? 'good' : 'bad'];
+        return `<div class="mt-2 text-sm"><b style="color:${PARTIES[x.id].color}">${PARTIES[x.id].abbr}</b> · ${x.what} ${x.delta > 0 ? '👍' : '👎'}<div class="text-xs ${t.muted}">${list[hash(x.key) % list.length]}</div></div>`;
+      }).join('');
+      return `<div class="rounded-3xl border p-4 mt-4 ${t.card}"><h3 class="font-black mb-2">📊 So denkt das Land</h3>${bars}${voices || `<p class="text-xs ${t.muted}">Noch keine Entscheidungen getroffen.</p>`}</div>`;
+    };
+    const tableauBeforeMood = renderTableau;
+    renderTableau = () => tableauBeforeMood() + moodBox();
+
+    // ===== GEHEIME ZIELE =====
+    const countCards = (id, kind) => Object.keys(roomState.completedCards).filter((c) => c.endsWith(`-${id}-${kind}`)).length;
+    const reacted = (id) => Object.entries(roomState.reactions || {}).filter(([k]) => k.endsWith(`_${id}`)).map(([, n]) => n);
+    const MISSIONS = [
+      { text:'Meistert 3 Schwere Krisen.', need:3, now:(id) => countCards(id, 't2') },
+      { text:'Schreibt 5 Positionspapiere.', need:5, now:(id) => countCards(id, 'pos') },
+      { text:'Packt 3 Ereignisse an.', need:3, now:(id) => reacted(id).filter((n) => n === 0).length },
+      { text:'Habt am Ende mindestens 6 Sachkapital.', need:6, now:(id) => roomState.parties[id].sachkapital },
+      { text:'Bringt einen Politiker in einem Bereich auf Level 5.', need:5, now:(id) => Math.max(best(id,'k'), best(id,'c'), best(id,'d')) },
+      { text:'Reagiert auf 5 Ereignisse, ohne je auszusitzen.', need:5, now:(id) => reacted(id).includes(2) ? 0 : reacted(id).length },
+    ];
+    function missionOf(id) {
+      const seed = local.roomCode + (roomState.gameId || 0);
+      const order = MISSIONS.map((_, i) => i).sort((a, b) => hash(`${seed}x${a * 137}`) - hash(`${seed}x${b * 137}`) || a - b);
+      return MISSIONS[order[Object.keys(PARTIES).indexOf(id)]];
+    }
+    function bonusOf(id) { const m = missionOf(id); return m.now(id) >= m.need ? 30 : 0; }
+    const tableauBeforeGoals = renderTableau;
+    renderTableau = () => {
+      const t = tokens();
+      if (roomState.finale) return `<div class="rounded-3xl border p-4 mb-4 ${t.card}"><h3 class="font-black">🤫 Geheime Ziele aufgedeckt</h3>${Object.values(PARTIES).map((p) =>
+        `<p class="text-sm mt-1"><b style="color:${p.color}">${p.abbr}:</b> ${missionOf(p.id).text} ${bonusOf(p.id) ? '✅ +30 Punkte' : '❌'}</p>`).join('')}</div>` + tableauBeforeGoals();
+      if (!PARTIES[local.role]) return tableauBeforeGoals();
+      const m = missionOf(local.role);
+      return `<details class="rounded-3xl border-2 border-violet-500 p-4 mb-4 ${t.card}"><summary class="font-black">🤫 Euer geheimes Ziel (antippen)</summary>
+        <p class="text-sm mt-2">${m.text}</p><p class="text-xs ${t.muted}">Stand: ${Math.min(m.now(local.role), m.need)} von ${m.need} · Belohnung beim Wahlabend: +30 Punkte</p></details>` + tableauBeforeGoals();
+    };
+
+    // ===== KOALITIONEN =====
+    const roundDeals = () => Object.entries(roomState.coal || {}).filter(([k]) => k.startsWith(`${roomState.currentRound}_`))
+      .map(([key, d]) => ({ key, from: key.split('_')[1], ...d }));
+    const partnerOf = (id) => {
+      const d = roundDeals().find((x) => x.state === 'ok' && (x.from === id || x.to === id));
+      return d ? (d.from === id ? d.to : d.from) : null;
+    };
+    const setDeal = (key, value) => { roomState.coal = { ...roomState.coal, [key]: value }; };
+    window.askCoalition = (to) => {
+      const id = local.role, key = `${roomState.currentRound}_${id}`;
+      if (!PARTIES[id] || partnerOf(id) || partnerOf(to) || roomState.breaks?.[key]) return showToast('Das geht in dieser Runde nicht.');
+      setDeal(key, { to, state: 'ask' }); commitState();
+    };
+    window.answerCoalition = (from, yes) => {
+      const key = `${roomState.currentRound}_${from}`, d = roomState.coal?.[key];
+      if (!d || d.to !== local.role) return;
+      if (yes && (partnerOf(from) || partnerOf(d.to))) return showToast('Einer von euch hat schon einen Partner.');
+      setDeal(key, { to: d.to, state: yes ? 'ok' : 'no' }); commitState();
+    };
+    let breakArmed = 0;
+    window.breakCoalition = () => {
+      const id = local.role, d = roundDeals().find((x) => x.state === 'ok' && (x.from === id || x.to === id));
+      if (!d) return;
+      if (Date.now() - breakArmed > 4000) { breakArmed = Date.now(); return showToast('Bruch kostet 10 Punkte. Nochmal tippen zum Bestätigen.'); }
+      breakArmed = 0;
+      setDeal(d.key, { to: d.to, state: 'broken' });
+      roomState.breaks = { ...roomState.breaks, [`${roomState.currentRound}_${id}`]: true };
+      roomState.parties[id].score = Math.max(0, roomState.parties[id].score - 10);
+      commitState();
+    };
+    const toggleBeforeCoalition = window.toggleCardDone;
+    window.toggleCardDone = (id, cardId) => {
+      const before = !!roomState.completedCards[cardId];
+      toggleBeforeCoalition(id, cardId);
+      const after = !!roomState.completedCards[cardId], partner = partnerOf(id), old = roomState.shared?.[cardId];
+      if (!before && after && partner && !cardId.endsWith('pos')) {
+        const pts = Math.round(roomState.completedCards[cardId] / 2);
+        roomState.parties[partner].score += pts;
+        roomState.shared = { ...roomState.shared, [cardId]: { to: partner, pts } };
+        commitState(); showToast(`${PARTIES[partner].abbr} bekommt als Partner +${pts}.`);
+      } else if (before && !after && old) {
+        roomState.parties[old.to].score = Math.max(0, roomState.parties[old.to].score - old.pts);
+        delete roomState.shared[cardId];
+        commitState();
+      }
+    };
+    const coalitionBox = () => {
+      const t = tokens(), id = local.role, partner = partnerOf(id), deals = roundDeals();
+      const btn = (label, call, color) => `<button onclick="${call}" class="px-3 py-2 mr-2 mt-2 rounded-xl text-xs font-bold text-white ${color}">${label}</button>`;
+      const mine = deals.find((d) => d.from === id);
+      let body;
+      if (partner) body = `<p class="text-sm">Ihr koaliert mit <b style="color:${PARTIES[partner].color}">${PARTIES[partner].abbr}</b>. Vorlagen und Krisen bringen dem Partner die Hälfte der Punkte.</p>${btn('Koalition brechen (−10)', 'window.breakCoalition()', 'bg-rose-700')}`;
+      else if (roomState.breaks?.[`${roomState.currentRound}_${id}`]) body = '<p class="text-sm">Ihr habt eine Koalition gebrochen. Nächste Runde dürft ihr wieder anfragen.</p>';
+      else {
+        const incoming = deals.filter((d) => d.to === id && d.state === 'ask').map((d) =>
+          `<div class="text-sm mt-2"><b>${PARTIES[d.from].abbr}</b> möchte koalieren.<br>${btn('Annehmen', `window.answerCoalition('${d.from}',true)`, 'bg-emerald-700')}${btn('Ablehnen', `window.answerCoalition('${d.from}',false)`, 'bg-slate-700')}</div>`).join('');
+        const status = mine?.state === 'ask' ? `Anfrage an ${PARTIES[mine.to].abbr} läuft …` : mine?.state === 'no' ? `${PARTIES[mine.to].abbr} hat abgelehnt.` : 'Koalition anfragen:';
+        body = incoming + `<p class="text-sm mt-2">${status}</p>` + Object.values(PARTIES).filter((p) => p.id !== id && !partnerOf(p.id)).map((p) => btn(p.abbr, `window.askCoalition('${p.id}')`, 'bg-slate-700')).join('');
+      }
+      return `<div class="rounded-3xl border p-4 mb-4 ${t.card}"><h3 class="font-black mb-1">🤝 Koalition (Runde ${roomState.currentRound})</h3>${body}</div>`;
+    };
+    const tableauBeforeCoalition = renderTableau;
+    renderTableau = () => (!roomState.finale && PARTIES[local.role] ? coalitionBox() : '') + tableauBeforeCoalition();
+
+    // ===== SACHKAPITAL & SPIN =====
+    window.startProject = () => {
+      const id = local.role, s = roomState.parties[id];
+      if (!s || roomState.projects?.[id]) return;
+      if (s.sachkapital < 3) return showToast('Ihr braucht 3 Sachkapital.');
+      s.sachkapital -= 3; roomState.projects = { ...roomState.projects, [id]: true }; commitState();
+    };
+    window.buyShield = () => {
+      const id = local.role, s = roomState.parties[id];
+      if (!s || roomState.shields?.[id]) return;
+      if (s.spin < 1) return showToast('Ihr braucht 1 Spin.');
+      s.spin -= 1; roomState.shields = { ...roomState.shields, [id]: true }; commitState();
+    };
+    window.attack = (to) => {
+      const id = local.role, s = roomState.parties[id], key = `${roomState.currentRound}_${id}`;
+      if (!s || roomState.attacks?.[key]) return;
+      if (s.spin < 1) return showToast('Ihr braucht 1 Spin.');
+      s.spin -= 1;
+      const blocked = !!roomState.shields?.[to];
+      if (blocked) roomState.shields = { ...roomState.shields, [to]: false };
+      else roomState.parties[to].score = Math.max(0, roomState.parties[to].score - 10);
+      roomState.attacks = { ...roomState.attacks, [key]: { to, blocked } };
+      commitState();
+    };
+    const roundBeforePowers = window.changeRound;
+    window.changeRound = (delta) => {
+      const max = roomState.maxRound || 1, next = Math.max(1, Math.min(7, roomState.currentRound + delta));
+      for (let r = max; r < next; r++) {
+        const count = {};
+        Object.entries(roomState.votes).filter(([k]) => k.startsWith(`${r}_`)).forEach(([, to]) => count[to] = (count[to] || 0) + 1);
+        const top = Math.max(0, ...Object.values(count));
+        Object.entries(roomState.parties).forEach(([id, s]) => {
+          if (top && count[id] === top) s.spin += 1;
+          if (roomState.projects?.[id]) s.score += 5;
+        });
+      }
+      roundBeforePowers(delta);
+    };
+    const powerBox = () => {
+      const t = tokens(), id = local.role, s = roomState.parties[id];
+      const btn = (label, call, color) => `<button onclick="${call}" class="px-3 py-2 mr-2 mt-2 rounded-xl text-xs font-bold text-white ${color}">${label}</button>`;
+      const mine = roomState.attacks?.[`${roomState.currentRound}_${id}`];
+      const hits = Object.entries(roomState.attacks || {}).filter(([k, a]) => k.startsWith(`${roomState.currentRound}_`) && a.to === id)
+        .map(([k, a]) => `<p class="text-sm mt-2 font-bold">⚠️ Angriff von ${PARTIES[k.split('_')[1]].abbr}: ${a.blocked ? 'vom Schutzschild abgewehrt' : '−10 Punkte'}</p>`).join('');
+      return `<div class="rounded-3xl border p-4 mb-4 ${t.card}"><h3 class="font-black">🃏 Aktionen · ${s.sachkapital} Sachkapital · ${s.spin} Spin</h3>${hits}
+        <div>${roomState.projects?.[id] ? '<p class="text-sm mt-2">🏗️ Großprojekt läuft: +5 Punkte je neuer Runde</p>' : btn('🏗️ Großprojekt (3 Sachkapital)', 'window.startProject()', 'bg-emerald-700')}
+        ${roomState.shields?.[id] ? '<p class="text-sm mt-2">🛡️ Schutzschild aktiv</p>' : btn('🛡️ Schutzschild (1 Spin)', 'window.buyShield()', 'bg-sky-700')}</div>
+        <p class="text-sm mt-3">${mine ? `Euer Angriff auf ${PARTIES[mine.to].abbr} ${mine.blocked ? 'wurde abgewehrt.' : 'hat getroffen.'}` : 'Gegenangriff (1 Spin, −10 Punkte, einmal pro Runde):'}</p>
+        ${mine ? '' : Object.values(PARTIES).filter((p) => p.id !== id).map((p) => btn(p.abbr, `window.attack('${p.id}')`, 'bg-rose-700')).join('')}</div>`;
+    };
+    const tableauBeforePowers = renderTableau;
+    renderTableau = () => (!roomState.finale && PARTIES[local.role] ? powerBox() : '') + tableauBeforePowers();
+
+    // ===== PARTEILOGOS =====
+    const logo = (inner) => `<svg viewBox="0 0 64 64" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+    // BFW: Schaltkreis mit Aufwärtspfeil
+    PARTIES.bfw.logo = logo('<rect x="4" y="4" width="56" height="56" rx="14" fill="currentColor" fill-opacity=".15"/><path d="M12 48 L24 36 L33 42 L50 20"/><path d="M39 19 H51 V31"/><circle cx="12" cy="48" r="3" fill="currentColor"/><circle cx="24" cy="36" r="3" fill="currentColor"/><circle cx="33" cy="42" r="3" fill="currentColor"/><path d="M12 16 H22 L27 21 M12 24 H18 M52 48 H42 L37 53" stroke-width="1.5"/>');
+    // UfO: Wappenschild mit Tor
+    PARTIES.ufo.logo = logo('<path d="M32 3 L57 12 V32 C57 47 46 56 32 61 C18 56 7 47 7 32 V12 Z" fill="currentColor" fill-opacity=".15"/><path d="M32 9 L51 16 V32 C51 43 43 51 32 55 C21 51 13 43 13 32 V16 Z" stroke-width="1"/><path d="M19 27 L32 18 L45 27 Z" fill="currentColor"/><path d="M22 30 V43 M29 30 V43 M35 30 V43 M42 30 V43 M18 46 H46"/>');
+    // AKZ: Sonne, Windrad und Hügel
+    PARTIES.akz.logo = logo('<circle cx="32" cy="32" r="29" fill="currentColor" fill-opacity=".12"/><circle cx="46" cy="18" r="6" fill="currentColor"/><path d="M46 7 V9 M56 18 H54 M53 11 L52 12 M39 11 L40 12" stroke-width="1.5"/><path d="M24 24 V48 M24 24 V11 M24 24 L35 31 M24 24 L13 31"/><circle cx="24" cy="24" r="2.5" fill="currentColor"/><path d="M6 45 Q20 36 33 46 T59 43"/><path d="M13 53 Q30 46 50 53"/><path d="M42 40 Q42 29 54 30 Q54 40 42 40 Z" fill="currentColor"/>');
+    // SR: Drei Menschen im Kreis mit Herz
+    PARTIES.sr.logo = logo('<circle cx="32" cy="32" r="29" fill="currentColor" fill-opacity=".12"/><circle cx="32" cy="14" r="5" fill="currentColor"/><circle cx="14" cy="37" r="5" fill="currentColor"/><circle cx="50" cy="37" r="5" fill="currentColor"/><path d="M21 22 Q32 17 43 22 M11 46 Q14 55 27 56 M53 46 Q50 55 37 56"/><path d="M32 45 C20 37 22 27 28 27 C31 27 32 30 32 30 C32 30 33 27 36 27 C42 27 44 37 32 45 Z" fill="currentColor"/>');
+
+    // ===== BUNDESTAGSPRÄSIDIUM =====
+    const CALLS = {
+      order: ['🔔 Ordnungsruf', 0],
+      time: ['⏱️ Redezeit überschritten', -3],
+      praise: ['👏 Lob für faire Debatte', 5],
+      question: ['❓ Gute Zwischenfrage', 3],
+    };
+    const roundCalls = () => (roomState.calls || []).filter((c) => c.r === roomState.currentRound);
+    window.call = (id, type) => {
+      if (local.role !== 'monitor') return;
+      const nr = type === 'order' ? roundCalls().filter((c) => c.id === id && c.type === 'order').length + 1 : 0;
+      if (type === 'praise' && roundCalls().some((c) => c.id === id && c.type === 'praise')) return showToast('Lob gibt es nur einmal pro Runde.');
+      const s = roomState.parties[id], wanted = type === 'order' ? (nr === 1 ? 0 : nr === 2 ? -5 : -10) : CALLS[type][1];
+      const delta = Math.max(-s.score, wanted);
+      s.score += delta;
+      roomState.calls = [...(roomState.calls || []), { r: roomState.currentRound, id, type, nr, delta }];
+      commitState();
+    };
+    window.undoCall = () => {
+      const list = [...(roomState.calls || [])], last = list.pop();
+      if (local.role !== 'monitor' || !last) return;
+      roomState.parties[last.id].score = Math.max(0, roomState.parties[last.id].score - last.delta);
+      roomState.calls = list; commitState();
+    };
+    window.giveFloor = (id) => { roomState.activeSpeechParty = id; commitState(); showToast(`${PARTIES[id].abbr} hat das Wort.`); };
+    const callLog = () => roundCalls().slice(-4).reverse().map((c) => `<p class="text-sm mt-1"><b style="color:${PARTIES[c.id].color}">${PARTIES[c.id].abbr}:</b> ${CALLS[c.type][0]}${c.nr ? ` (${c.nr}.)` : ''} ${c.delta ? `${c.delta > 0 ? '+' : ''}${c.delta} Punkte` : c.nr === 1 ? 'Verwarnung' : ''}${c.nr >= 3 ? ' · Redeverbot in dieser Runde' : ''}</p>`).join('');
+    const presidium = () => {
+      const t = tokens();
+      const btn = (label, call, color) => `<button onclick="${call}" class="px-3 py-2 mr-2 mt-2 rounded-xl text-xs font-bold text-white ${color}">${label}</button>`;
+      return `<div class="rounded-3xl border-2 border-amber-500 p-4 mb-4 ${t.card}"><h3 class="font-black">🏛️ Bundestagspräsidium</h3>
+        <p class="text-xs ${t.muted}">1. Ordnungsruf: Verwarnung · 2.: −5 · ab dem 3.: −10 und Redeverbot</p>
+        ${Object.values(PARTIES).map((p) => `<div class="mt-3"><b style="color:${p.color}">${p.abbr}</b><br>
+          ${btn('🎤 Wort erteilen', `window.giveFloor('${p.id}')`, 'bg-slate-700')}${btn('🔔 Ordnungsruf', `window.call('${p.id}','order')`, 'bg-rose-700')}${btn('⏱️ Zeit −3', `window.call('${p.id}','time')`, 'bg-amber-700')}${btn('👏 Lob +5', `window.call('${p.id}','praise')`, 'bg-emerald-700')}${btn('❓ Zwischenfrage +3', `window.call('${p.id}','question')`, 'bg-sky-700')}</div>`).join('')}
+        ${btn('🎲 Ereignis ausrufen', 'window.drawEvent()', 'bg-violet-700')}${btn('↩️ Letzten Ruf zurücknehmen', 'window.undoCall()', 'bg-slate-700')}${callLog()}</div>`;
+    };
+    const urnsBefore = renderUrnsView;
+    renderUrnsView = () => (local.role === 'monitor' ? presidium() : '') + urnsBefore();
+    const notice = () => local.role !== 'monitor' && roundCalls().length
+      ? `<div class="rounded-3xl border-2 border-amber-500 p-4 mb-4 ${tokens().card}"><h3 class="font-black">🏛️ Vom Präsidium</h3>${callLog()}</div>` : '';
+    const tableauBeforeCalls = renderTableau;
+    renderTableau = () => notice() + tableauBeforeCalls();
+    const speechBeforeCalls = renderSpeechView;
+    renderSpeechView = () => notice() + speechBeforeCalls();
+
+    // Start
+    renderLobbyChoices();
+    renderApp();
+    initFirebase();
+  </script>
+</body>
+</html>
